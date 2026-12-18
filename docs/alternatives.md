@@ -60,7 +60,7 @@ as the tools' own claims. Each entry opens with its repo, stars and license
   (2026-10-18), Amp (2026-10-17), shepherd-pr (2026-10-21), pstack (README,
   `plugin.json` and 3 of its 23 playbooks, 2026-11-03), the hosted PR loops
   of Cursor, Claude Code, Copilot and Graphite (2026-11-03, by a research
-  agent).
+  agent), Orca (2026-12-17).
 - **brief:** repo metadata, search results or second-hand summaries (two
   research rounds, 2026-10-11). Good for "not a fit", not for borrowing
   without a second look.
@@ -132,6 +132,7 @@ cell means the sources don't say, not that the feature is missing.
 | Cursor `/autopilot` and subscriptions | docs | Agent | Cursor cloud agents | Cursor | Bugbot Autofix pushes a stacked PR's fix to a side branch; otherwise not stated | The agent pushes; it doesn't merge |
 | Claude Code auto-fix | docs | Agent, subscribed to the PR's GitHub activity | Cloud session; or the desktop app, locally | Claude | Not stated | Claude pushes and replies as the user; "Merge when ready" turns on GitHub auto-merge |
 | Copilot Agent Merge | docs | Agent | GitHub Actions-based environment | Copilot | Refuses stacked PRs | Not stated; combines with auto-merge |
+| Orca | docs | A person, or a coordinator agent woken when its workers report (experimental) | Desktop app, worktree per task; remote machines you run | Claude Code, Codex, Gemini CLI, OpenCode and other agent CLIs | Yes: create a PR stacked on #N; atomic stack merge. Restack not stated | Orca's PR view opens PRs and merges (auto-merge, merge queue); who pushes is not stated |
 | pstack (Cursor) | docs | Agent, following a playbook under `/loop`; a `watch-pr` script polls | Local chat, or one Cursor cloud agent per PR | Cursor; Claude Code through a generated adapter (Cursor-only steps skipped); a model per role | Yes: babysit works the bottom PR and never restacks; shipping lands bottom-up and retargets | The agent pushes (`--force-with-lease`). Shipping merges only PRs a separate verifier agent passed |
 
 ### The agent drives the loop (opposite of design rule 2)
@@ -621,6 +622,26 @@ is marked not started, so it isn't shipped. No end-to-end PR / CI shepherd.
 - **Verdict:** a modest reference if execution backends ever need to vary.
 - **Taken:** a comment on #121 (cost guards): unknown spend isn't $0, fail
   closed, transcript context size.
+
+**Orca** · [stablyai/orca](https://github.com/stablyai/orca) · 192k★ (2026-12-17) · MIT ·
+docs, 2026-12-17 (the home page, the docs index, the orchestration and GitHub
+review pages). Its home page calls it "the agent IDE": a desktop app (also on
+mobile, and on remote machines you run yourself) that runs Claude Code, Codex,
+Gemini CLI and others side by side, each task in its own git worktree, using
+your own subscriptions. Created 2026-03-17 by Stably AI (YC).
+
+- Orchestration is marked experimental. A coordinator agent starts workers,
+  ends its turn, and is woken when a worker reports with `--outcome
+  succeeded|failed`. A worker that exits without reporting fails its dispatch.
+- The PR view shows checks, comments and review threads. **Fix broken
+  checks** hands the failing check names to an agent when the user clicks it.
+  The docs don't say whether review comments go to the agent automatically.
+- Stacks: a new PR can be stacked on #N, and merging a stack is atomic ("if
+  any layer cannot merge, none merge"). Restacking an existing stack is not
+  stated.
+- **Verdict:** an IDE where a person or a coordinator agent drives (design
+  rule 2's opposite), not a pipeline. The all-or-nothing stack merge is the
+  idea worth a second look if sheepdog ever lands stacks itself.
 
 **Terminal runtimes, dashboards and desktop apps** · brief, 2026-10-11, none
 with a PR loop: herdr (47.9k★, terminal runtime), vibe-kanban (28.6k★, maker
